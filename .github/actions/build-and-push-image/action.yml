@@ -32,7 +32,7 @@ runs:
         GHCR_TOKEN=$(echo -n "${{ inputs.github_token }}" | base64 -w 0)
         
         TAG=${{ hashFiles('docker/Dockerfile') }}-${{ inputs.base_image_name }}
-        HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${GHCR_TOKEN}" https://ghcr.io/v2/${{ inputs.org_name }}/${{ inputs.final_image_name }}/manifests/$TAG)
+        HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${GHCR_TOKEN}" -H "Accept: application/vnd.oci.image.index.v1+json" https://ghcr.io/v2/${{ inputs.org_name }}/${{ inputs.final_image_name }}/manifests/$TAG)
 
         if [ "${HTTP_CODE}" != "200" ]; then
           docker build --target dev_base --build-arg BASE_IMAGE_OS=${{ inputs.base_image_name }} --build-arg BASE_IMAGE_TAG=${{ inputs.base_image_tag }} -t ghcr.io/${{ inputs.org_name }}/${{ inputs.final_image_name }}:$TAG .
